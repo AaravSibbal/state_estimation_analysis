@@ -15,6 +15,7 @@
 // Header files
 
 #include "MahonyAHRS.h"
+#include <assert.h>
 #include <math.h>
 
 //---------------------------------------------------------------------------------------------------
@@ -42,6 +43,7 @@ float invSqrt(float x);
 
 
 void mahony_init(mahony_t *self, float Kp, float Ki, float sample_freq){
+	assert(self != NULL);
 	self->twoKp = 2.0f*Kp;
 	self->twoKi = 2.0f*Ki;
 	self->sample_freq = sample_freq;
@@ -51,10 +53,24 @@ void mahony_init(mahony_t *self, float Kp, float Ki, float sample_freq){
 	self->integralFBz = 0;
 }
 
+
+// defaults: Kp: 0.5f, Ki: 0.0f, sample_freq: 512.0f 
+void mahony_init_default(mahony_t *self){
+	assert(self != NULL);
+	self->twoKp = 0.5f;
+	self->twoKi = 0.0f;
+	self->sample_freq = 512.0f;
+	quat_set_to_identity(self->est);
+	self->integralFBx = 0;
+	self->integralFBy = 0;
+	self->integralFBz = 0;
+}
+
 //---------------------------------------------------------------------------------------------------
 // AHRS algorithm update
 
 void MahonyAHRSupdate(mahony_t *self, vec3_t *gyro, vec3_t *accel, vec3_t *mag){
+	assert(self != NULL && gyro != NULL && accel != NULL && mag != NULL);
 	float recipNorm;
     float q0q0, q0q1, q0q2, q0q3, q1q1, q1q2, q1q3, q2q2, q2q3, q3q3;  
 	float hx, hy, bx, bz;
@@ -158,6 +174,7 @@ void MahonyAHRSupdate(mahony_t *self, vec3_t *gyro, vec3_t *accel, vec3_t *mag){
 // IMU algorithm update
 
 void MahonyAHRSupdateIMU(mahony_t *self, vec3_t *gyro, vec3_t *accel) {
+	assert(self != NULL && gyro != NULL && accel != NULL );
 	float recipNorm;
 	float halfvx, halfvy, halfvz;
 	float halfex, halfey, halfez;

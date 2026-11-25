@@ -6,7 +6,7 @@ LDLIBS  := -lm
 BUILD   := build
 
 # ---- tests to build (add more here as you write them) ----
-TESTS   := tests/math/test_vec3.c
+TESTS   := tests/math/test_vec3.c tests/math/test_float.c
 
 # ---- source files linked into every test ----
 # vec3 is header-only, so for now this is just Unity.
