@@ -1,6 +1,7 @@
 #ifndef QUATERNION_H
 #define QUATERNION_H
 
+#include "math/float.h"
 #include <assert.h>
 #include <math.h>
 #include <stdbool.h>
@@ -83,7 +84,8 @@ static inline float quat_norm_sqr(const quaternion_t *self){
     @note the result can be false if sqaure of all the values is 0 or if one of the 
     values is not finite in q. 
 
-    another thing to note do not use if the quat is already normalized 
+    another thing to note do not use if the quat is already normalized, 
+    use quat_conjugate instad
 */
 static inline bool quat_inverse(const quaternion_t *self, quaternion_t *result){
     assert(self != NULL && result != NULL);
@@ -172,6 +174,16 @@ static inline void quat_set_to_identity(quaternion_t *self){
     self->x = 0.0f;
     self->y = 0.0f;
     self->z = 0.0f;
+}
+
+static inline bool quat_is_equal(const quaternion_t *q1, const quaternion_t *q2, float eps){
+    assert(q1 != NULL && q2 !=NULL && isfinite(eps));
+    return (
+        is_equalsf(q1->w, q2->w, eps) &&
+        is_equalsf(q1->x, q2->x, eps) &&
+        is_equalsf(q1->y, q2->y, eps) &&
+        is_equalsf(q1->z, q2->z, eps)
+    );
 }
 
 #endif

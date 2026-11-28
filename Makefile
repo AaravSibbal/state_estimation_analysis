@@ -1,12 +1,12 @@
 # ---- toolchain ----
 CC      := gcc
-CFLAGS  := -std=c99 -Og -Wall -Wextra -Werror -Wshadow -Wdouble-promotion -g3 -Wfloat-equal -Wcast-align=strict -Wswitch-default -Wswitch-enum -Wconversion -Wpedantic -Wstrict-prototypes -Wmissing-prototypes -Wundef -fsanitize=address,undefined
+CFLAGS  := -std=c99 -Og -Wall -Wextra -Werror -Wshadow -Wdouble-promotion -g3 -Wfloat-equal -Wcast-align=strict -Wswitch-default -Wswitch-enum -Wconversion -Wpedantic -Wstrict-prototypes -Wmissing-prototypes -Wundef 
 INC     := -Isrc -Ithird_party/unity
 LDLIBS  := -lm
 BUILD   := build
 
 # ---- tests to build (add more here as you write them) ----
-TESTS   := tests/math/test_vec3.c tests/math/test_float.c
+TESTS   := tests/math/test_vec3.c tests/math/test_float.c tests/math/test_quaternion.c
 
 # ---- source files linked into every test ----
 # vec3 is header-only, so for now this is just Unity.

@@ -27,12 +27,12 @@ static inline void vec3_init(vec3_t *self, float x, float y, float z){
 }
 
 // return true if it is finite, returns false otherwise
-static inline bool vec3_is_finite(vec3_t *self){
+static inline bool vec3_is_finite(const vec3_t *self){
     return ( (isfinite(self->x)) && (isfinite(self->y)) && (isfinite(self->z)) );
 }
 
 // return true if the vector is [0, 0, 0]T
-static inline bool vec3_is_zero(vec3_t *self){
+static inline bool vec3_is_zero(const vec3_t *self){
     assert(self != NULL);
     return (
         (is_equalsf(self->x, 0.0f, DEFAULT_EPSILION)) && 

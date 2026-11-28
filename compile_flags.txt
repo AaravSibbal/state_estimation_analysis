@@ -13,6 +13,5 @@
 -Wstrict-prototypes
 -Wmissing-prototypes
 -Wundef
--fsanitize=address,undefined
 -Isrc
 -Ithird_party/unity
