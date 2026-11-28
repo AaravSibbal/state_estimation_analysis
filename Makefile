@@ -1,6 +1,6 @@
 # ---- toolchain ----
 CC      := gcc
-CFLAGS  := -std=c99 -Wall -Wextra -Werror -Wshadow -Wdouble-promotion -g3 -Wfloat-equal -Wcast-align=strict -Wswitch-default -Wswitch-enum -Wconversion -Wpedantic -Wstrict-prototypes -Wmissing-prototypes 
+CFLAGS  := -std=c99 -Og -Wall -Wextra -Werror -Wshadow -Wdouble-promotion -g3 -Wfloat-equal -Wcast-align=strict -Wswitch-default -Wswitch-enum -Wconversion -Wpedantic -Wstrict-prototypes -Wmissing-prototypes -Wundef -fsanitize=address,undefined
 INC     := -Isrc -Ithird_party/unity
 LDLIBS  := -lm
 BUILD   := build
@@ -32,6 +32,19 @@ $(BUILD)/bin/%: $(BUILD)/%.o $(SRC_OBJS)
 $(BUILD)/%.o: %.c
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) $(INC) -c $< -o $@
+
+# ---- clangd: generate compile_flags.txt from the real build flags ----
+# Drop flags that don't make sense in the editor:
+#   -Werror              -> warnings would show as errors while typing
+#   -Wcast-align=strict  -> GCC-only, clang rejects it
+#   -g3                  -> irrelevant for analysis
+CLANGD_FLAGS := -xc $(filter-out -Werror -Wcast-align=strict -g3,$(CFLAGS)) $(INC)
+
+.PHONY: clangd
+clangd:
+	$(file >compile_flags.txt)
+	$(foreach f,$(CLANGD_FLAGS),$(file >>compile_flags.txt,$(f)))
+
 
 # build then run every test; stop at first failure
 test: $(TEST_BINS)

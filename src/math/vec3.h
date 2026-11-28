@@ -9,7 +9,7 @@
 #include <assert.h>
 #include <math.h>
 #include <stddef.h>
-#include <stdio.h>
+// #include <stdio.h>
 
 #define VEC3_NORM_SQ_MIN 1e-12f
 

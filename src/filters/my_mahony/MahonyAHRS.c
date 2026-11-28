@@ -21,9 +21,9 @@
 //---------------------------------------------------------------------------------------------------
 // Definitions
 
-#define sampleFreq	512.0f			// sample frequency in Hz
-#define twoKpDef	(2.0f * 0.5f)	// 2 * proportional gain
-#define twoKiDef	(2.0f * 0.0f)	// 2 * integral gain
+// #define sampleFreq	512.0f			// sample frequency in Hz
+// #define twoKpDef	(2.0f * 0.5f)	// 2 * proportional gain
+// #define twoKiDef	(2.0f * 0.0f)	// 2 * integral gain
 
 //---------------------------------------------------------------------------------------------------
 // Variable definitions
@@ -57,7 +57,7 @@ void mahony_init(mahony_t *self, float Kp, float Ki, float sample_freq){
 // defaults: Kp: 0.5f, Ki: 0.0f, sample_freq: 512.0f 
 void mahony_init_default(mahony_t *self){
 	assert(self != NULL);
-	self->twoKp = 0.5f;
+	self->twoKp = 1.0f;
 	self->twoKi = 0.0f;
 	self->sample_freq = 512.0f;
 	quat_set_to_identity(self->est);
@@ -71,7 +71,7 @@ void mahony_init_default(mahony_t *self){
 
 void MahonyAHRSupdate(mahony_t *self, vec3_t *gyro, vec3_t *accel, vec3_t *mag){
 	assert(self != NULL && gyro != NULL && accel != NULL && mag != NULL);
-	float recipNorm;
+	// float recipNorm;
     float q0q0, q0q1, q0q2, q0q3, q1q1, q1q2, q1q3, q2q2, q2q3, q3q3;  
 	float hx, hy, bx, bz;
 	float halfvx, halfvy, halfvz, halfwx, halfwy, halfwz;
@@ -82,7 +82,7 @@ void MahonyAHRSupdate(mahony_t *self, vec3_t *gyro, vec3_t *accel, vec3_t *mag){
 	q0 = self->est->w;
 	q1 = self->est->x;
 	q2 = self->est->y;
-	q3 = self->est->y;
+	q3 = self->est->z;
 
 	if(vec3_is_zero(mag)) {
 		MahonyAHRSupdateIMU(self, gyro, accel);
@@ -113,7 +113,7 @@ void MahonyAHRSupdate(mahony_t *self, vec3_t *gyro, vec3_t *accel, vec3_t *mag){
         // Reference direction of Earth's magnetic field
         hx = 2.0f * (mag->x * (0.5f - q2q2 - q3q3) + mag->y * (q1q2 - q0q3) + mag->z * (q1q3 + q0q2));
         hy = 2.0f * (mag->x * (q1q2 + q0q3) + mag->y * (0.5f - q1q1 - q3q3) + mag->z * (q2q3 - q0q1));
-        bx = sqrt(hx * hx + hy * hy);
+        bx = sqrtf(hx * hx + hy * hy);
         bz = 2.0f * (mag->x * (q1q3 - q0q2) + mag->y * (q2q3 + q0q1) + mag->z * (0.5f - q1q1 - q2q2));
 
 		// Estimated direction of gravity and magnetic field
@@ -133,7 +133,7 @@ void MahonyAHRSupdate(mahony_t *self, vec3_t *gyro, vec3_t *accel, vec3_t *mag){
 		if(self->twoKi > 0.0f) {
 			self->integralFBx += self->twoKi * halfex * (1.0f / self->sample_freq);	// integral error scaled by Ki
 			self->integralFBy += self->twoKi * halfey * (1.0f / self->sample_freq);
-			self->integralFBz += self->twoKi * halfez * (1.0f / sampleFreq);
+			self->integralFBz += self->twoKi * halfez * (1.0f / self->sample_freq);
 			gyro->x += self->integralFBx;	// apply integral feedback
 			gyro->y += self->integralFBy;
 			gyro->z += self->integralFBz;
@@ -175,7 +175,7 @@ void MahonyAHRSupdate(mahony_t *self, vec3_t *gyro, vec3_t *accel, vec3_t *mag){
 
 void MahonyAHRSupdateIMU(mahony_t *self, vec3_t *gyro, vec3_t *accel) {
 	assert(self != NULL && gyro != NULL && accel != NULL );
-	float recipNorm;
+	// float recipNorm;
 	float halfvx, halfvy, halfvz;
 	float halfex, halfey, halfez;
 	float qa, qb, qc;
