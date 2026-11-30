@@ -5,6 +5,7 @@
 
 
 #include "float.h"
+#include "math/quaternion.h"
 #include <stdbool.h>
 #include <assert.h>
 #include <math.h>
@@ -54,13 +55,28 @@ static inline bool vec3_normalize(vec3_t *self){
     if(!vec3_is_finite(self)){return false;}
 
     float recipNorm = (self->x*self->x + self->y*self->y + self->z*self->z);
-    if(!(recipNorm >= VEC3_NORM_SQ_MIN) || !vec3_is_finite(self)){return false;}
+    if(!(recipNorm >= VEC3_NORM_SQ_MIN) || !isfinite(recipNorm)){return false;}
     recipNorm = 1/sqrtf(recipNorm);
     self->x = self->x*recipNorm;
     self->y = self->y*recipNorm;
     self->z = self->z*recipNorm;
     
     return true;
+}
+
+static inline bool vec3_norm_is_valid(const vec3_t *self){
+    assert(self != NULL);
+    if(!vec3_is_finite(self)){return false;}
+    float recipNorm = (self->x*self->x + self->y*self->y + self->z*self->z);
+    if(!(recipNorm >= VEC3_NORM_SQ_MIN) || !isfinite(recipNorm)){return false;}
+    return true;
+}
+
+static inline void vec3_copy(const vec3_t *from, vec3_t *dest){
+    assert(from != NULL && dest != NULL); 
+    dest->x = from->x;
+    dest->y = from ->y;
+    dest->z = from->z;
 }
 
 #endif

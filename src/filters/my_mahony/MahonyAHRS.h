@@ -29,11 +29,6 @@ typedef struct{
     float integralFBz;
 }mahony_t;
 
-
-// extern volatile float twoKp;			// 2 * proportional gain (Kp)
-// extern volatile float twoKi;			// 2 * integral gain (Ki)
-// extern volatile float q0, q1, q2, q3;	// quaternion of sensor frame relative to auxiliary frame
-
 //---------------------------------------------------------------------------------------------------
 // Function declarations
 
@@ -41,8 +36,8 @@ void mahony_init(mahony_t *self, float Kp, float Ki, float sample_freq);
 // defaults: Kp: 0.5f, Ki: 0.0f, sample_freq: 512.0f 
 void mahony_init_default(mahony_t *self);
 
-void MahonyAHRSupdate(mahony_t *self, vec3_t *gyro, vec3_t *accel, vec3_t *mag);
-void MahonyAHRSupdateIMU(mahony_t *self, vec3_t *gyro, vec3_t *accel);
+bool MahonyAHRSupdate(mahony_t *self, const vec3_t *gyro_in, const vec3_t *accel_in, const vec3_t *mag_in);
+bool MahonyAHRSupdateIMU(mahony_t *self, const vec3_t *gyro_in, const vec3_t *accel_in);
 
 #endif
 //=====================================================================================================

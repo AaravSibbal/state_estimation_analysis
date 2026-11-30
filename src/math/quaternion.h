@@ -186,4 +186,31 @@ static inline bool quat_is_equal(const quaternion_t *q1, const quaternion_t *q2,
     );
 }
 
+static inline void quat_copy(const quaternion_t *from, quaternion_t *dest){
+    assert(from != NULL && dest != NULL);
+    dest->w = from->w;
+    dest->x = from->x;
+    dest->y = from->y;
+    dest->z = from->z;
+}
+
+/**
+ * @brief checks to see if we can normalize the quaternion without making any changes
+ to the quaternion 
+ * 
+ * @retval true - if the quaternion can be normalized
+ * @retval false - if the quaternion can't be normalized
+ * @note reasons for returning false can be NaN, +-Inf, or overflow of the float
+ */
+static inline bool quat_is_norm_valid(const quaternion_t * self){
+    assert(self != NULL);
+    // make sure the quat is finite to begin with because otherwise what is the point
+    if(!quat_is_finite(self)){return false;}
+    // calculate the square
+    float q_sqr = quat_norm_sqr(self);
+    // make sure the quat will not overflow after the squares after or before divide
+    // return false if it can't do it
+    if(q_sqr < QUAT_NORM_SQ_MIN || isinf(q_sqr)){return false;}
+}
+
 #endif
