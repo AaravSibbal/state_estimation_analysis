@@ -5,7 +5,7 @@
 
 
 #include "float.h"
-#include "math/quaternion.h"
+#include "quaternion.h"
 #include <stdbool.h>
 #include <assert.h>
 #include <math.h>
@@ -79,4 +79,11 @@ static inline void vec3_copy(const vec3_t *from, vec3_t *dest){
     dest->z = from->z;
 }
 
+static inline bool vec3_is_equal(const vec3_t *vec1, vec3_t *vec2, float eps){
+    assert(vec1 != NULL && vec2 != NULL);
+    return (is_equalsf(vec1->x, vec2->x, eps) &&
+        is_equalsf(vec1->y, vec2->y, eps) &&
+        is_equalsf(vec1->z, vec2->z, eps) 
+    );
+}
 #endif

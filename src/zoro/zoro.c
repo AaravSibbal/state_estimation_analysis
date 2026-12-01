@@ -1,4 +1,6 @@
 #include "zoro.h"
+#include "math/quaternion.h"
+#include "math/vec3.h"
 
 #include <assert.h>
 #include <stddef.h>
@@ -201,4 +203,38 @@ void zoro_print_error(zoro_error_t err){
             fprintf(stderr, "zoro: unknown error code %d\n", (int)err);
             break;
     }
+}
+
+void zoro_init_vec3(zoro_record_t *record, vec3_t *vec, sensor_t type){
+    assert(record != NULL && vec != NULL);
+    switch (type) {
+        case SENSOR_GYRO:
+            vec3_init(  
+                vec, 
+                (float)record->gyro[0],
+                (float)record->gyro[1],
+                (float)record->gyro[2]
+            );
+        case SENSOR_ACCEL:
+            vec3_init(  
+                vec, 
+                (float)record->accel[0],
+                (float)record->accel[1],
+                (float)record->accel[2]
+            );
+        case SENSOR_MAG:
+            vec3_init(  
+                vec, 
+                (float)record->mag[0],
+                (float)record->mag[1],
+                (float)record->mag[2]
+            );
+        default:
+            // wrong enum type
+            assert(false);
+    }
+}
+
+void zoro_init_truth(zoro_record_t *record, quaternion_t *quat){
+    
 }

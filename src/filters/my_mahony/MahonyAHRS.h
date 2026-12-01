@@ -10,8 +10,8 @@
 // 02/10/2011	SOH Madgwick	Optimised for reduced CPU load
 //
 //=====================================================================================================
-#ifndef MahonyAHRS_h
-#define MahonyAHRS_h
+#ifndef my_MahonyAHRS_h
+#define my_MahonyAHRS_h
 
 //----------------------------------------------------------------------------------------------------
 // Variable declaration
@@ -32,12 +32,12 @@ typedef struct{
 //---------------------------------------------------------------------------------------------------
 // Function declarations
 
-void mahony_init(mahony_t *self, float Kp, float Ki, float sample_freq);
+void mahony_init(mahony_t *self, quaternion_t *est, float Kp, float Ki, float sample_freq);
 // defaults: Kp: 0.5f, Ki: 0.0f, sample_freq: 512.0f 
-void mahony_init_default(mahony_t *self);
+void mahony_init_default(mahony_t *self, quaternion_t *est);
 
-bool MahonyAHRSupdate(mahony_t *self, const vec3_t *gyro_in, const vec3_t *accel_in, const vec3_t *mag_in);
-bool MahonyAHRSupdateIMU(mahony_t *self, const vec3_t *gyro_in, const vec3_t *accel_in);
+bool my_MahonyAHRSupdate(mahony_t *self, const vec3_t *gyro_in, const vec3_t *accel_in, const vec3_t *mag_in);
+bool my_MahonyAHRSupdateIMU(mahony_t *self, const vec3_t *gyro_in, const vec3_t *accel_in);
 
 #endif
 //=====================================================================================================

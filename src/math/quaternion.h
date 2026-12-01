@@ -1,11 +1,14 @@
 #ifndef QUATERNION_H
 #define QUATERNION_H
 
-#include "math/float.h"
+#include "float.h"
 #include <assert.h>
 #include <math.h>
 #include <stdbool.h>
 #include <stddef.h>
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wshadow"
+// ... original code with ax == 0.0f etc.
 
 #define QUAT_NORM_SQ_MIN 1e-12f
 // w first, unit quaternions represent body → world rotations, Hamilton convention
@@ -211,6 +214,26 @@ static inline bool quat_is_norm_valid(const quaternion_t * self){
     // make sure the quat will not overflow after the squares after or before divide
     // return false if it can't do it
     if(q_sqr < QUAT_NORM_SQ_MIN || isinf(q_sqr)){return false;}
+    return true;
 }
 
+static inline bool quat_calc_inclination_errro(const quaternion_t *est_in, const quaternion_t * truth_in, float* result){
+    assert(est_in != NULL && truth_in != NULL && result != NULL);
+    quaternion_t est = *est_in;
+    quaternion_t truth = *truth_in;
+    quaternion_t ref_conj, err;
+
+    // est and truth need to be able to normalize
+    if(!quat_normalize(&est) && !quat_normalize(&truth)){ return false;}
+
+    ref_conj = quat_conjugate(&truth);
+    // calcualte the by multiplying est x conj(truth)
+    err = quat_multiply(&est, &ref_conj);
+    float tilt = sqrtf(err.x*err.x + err.y*err.y);
+    float rest = sqrtf(err.w*err.w + err.z*err.z);
+    *result = 2.0f * atan2f(tilt, rest);
+    return true;
+}
+
+#pragma GCC diagnostic pop
 #endif

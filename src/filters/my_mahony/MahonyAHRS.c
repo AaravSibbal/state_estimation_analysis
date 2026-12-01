@@ -58,18 +58,19 @@
 //---------------------------------------------------------------------------------------------------
 // Function declarations
 
-float invSqrt(float x);
+float my_invSqrt(float x);
 
 //====================================================================================================
 // Functions
 
 
-void mahony_init(mahony_t *self, float Kp, float Ki, float sample_freq){
+void mahony_init(mahony_t *self, quaternion_t *est, float Kp, float Ki, float sample_freq){
 	assert(self != NULL);
 	self->twoKp = 2.0f*Kp;
 	self->twoKi = 2.0f*Ki;
 	self->sample_freq = sample_freq;
-	quat_set_to_identity(self->est); // sets the quat to [1, 0, 0, 0]
+	quat_set_to_identity(est); // sets the quat to [1, 0, 0, 0]
+	self->est = est;
 	self->integralFBx = 0;
 	self->integralFBy = 0;
 	self->integralFBz = 0;
@@ -77,12 +78,13 @@ void mahony_init(mahony_t *self, float Kp, float Ki, float sample_freq){
 
 
 // defaults: Kp: 0.5f, Ki: 0.0f, sample_freq: 512.0f 
-void mahony_init_default(mahony_t *self){
+void mahony_init_default(mahony_t *self, quaternion_t *est){
 	assert(self != NULL);
 	self->twoKp = 1.0f;
 	self->twoKi = 0.0f;
 	self->sample_freq = 512.0f;
-	quat_set_to_identity(self->est);
+	self->est = est; // make sure that self->est is pointing to valid memory
+	quat_set_to_identity(self->est); // now we can set it to identity
 	self->integralFBx = 0;
 	self->integralFBy = 0;
 	self->integralFBz = 0;
@@ -110,7 +112,7 @@ static inline void integrate_rate_of_change(quaternion_t *q, float dt, vec3_t *g
 //---------------------------------------------------------------------------------------------------
 // AHRS algorithm update
 
-bool MahonyAHRSupdate(mahony_t *self, const vec3_t *gyro_in, const vec3_t *accel_in, const vec3_t *mag_in){
+bool my_MahonyAHRSupdate(mahony_t *self, const vec3_t *gyro_in, const vec3_t *accel_in, const vec3_t *mag_in){
 	assert(self != NULL && gyro_in != NULL && accel_in != NULL && mag_in != NULL && self->est != NULL);
 	assert(isfinite(self->sample_freq) && self->sample_freq > 0.0f);
 
@@ -122,7 +124,7 @@ bool MahonyAHRSupdate(mahony_t *self, const vec3_t *gyro_in, const vec3_t *accel
 
 	// if mag is not valid then we can move straight to the imu version of it
 	if(!vec3_norm_is_valid(mag_in)) {
-		return MahonyAHRSupdateIMU(self, gyro_in, accel_in);
+		return my_MahonyAHRSupdateIMU(self, gyro_in, accel_in);
 	}
 
 	// shift state from object to the local function
@@ -221,7 +223,7 @@ bool MahonyAHRSupdate(mahony_t *self, const vec3_t *gyro_in, const vec3_t *accel
 //---------------------------------------------------------------------------------------------------
 // IMU algorithm update
 
-bool MahonyAHRSupdateIMU(mahony_t *self, const vec3_t *gyro_in, const vec3_t *accel_in) {
+bool my_MahonyAHRSupdateIMU(mahony_t *self, const vec3_t *gyro_in, const vec3_t *accel_in) {
 	assert(self != NULL && gyro_in != NULL && accel_in != NULL && self->est != NULL);
 	assert(isfinite(self->sample_freq) && self->sample_freq > 0.0f);
 
@@ -297,7 +299,7 @@ bool MahonyAHRSupdateIMU(mahony_t *self, const vec3_t *gyro_in, const vec3_t *ac
 // Fast inverse square-root
 // See: http://en.wikipedia.org/wiki/Fast_inverse_square_root
 
-float invSqrt(float x) {
+float my_invSqrt(float x) {
 	return 1/sqrtf(x);
 }
 

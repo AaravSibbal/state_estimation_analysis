@@ -1,6 +1,8 @@
 #ifndef ZORO_H
 #define ZORO_H
 
+#include "math/quaternion.h"
+#include "math/vec3.h"
 #include <stdint.h>
 #include <stdio.h>
 
@@ -19,6 +21,12 @@ typedef struct{
 }zoro_record_t;
 
 typedef enum{
+    SENSOR_GYRO,
+    SENSOR_ACCEL,
+    SENSOR_MAG
+}sensor_t;
+
+typedef enum{
     ZR_NO_ERROR,
     ZR_WRONG_MAGIC,
     ZR_NULL_HEADER,
@@ -34,5 +42,8 @@ zoro_error_t zoro_populate_record(zoro_record_t *record, FILE *file_ptr);
 void zoro_print_header(zoro_header_t *header);
 void zoro_print_record(zoro_record_t *record);
 void zoro_print_error(zoro_error_t err);
+
+void zoro_init_vec3(zoro_record_t *record, vec3_t *vec, sensor_t type);
+void zoro_init_truth(zoro_record_t *record, quaternion_t *quat);
 
 #endif
