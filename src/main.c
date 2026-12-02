@@ -1,111 +1,55 @@
+#include "analysis/analysis.h"
 #include <stdio.h>
-#include "filters/my_mahony/MahonyAHRS.h"
-#include "math/quaternion.h"
-#include "math/vec3.h"
-#include "zoro/zoro.h"
-
 // typedef struct{
 //     int trail_num;
 //     float avg_error
 // };
 
 int main(void){
-    printf("something\n");
 // data\01_undisturbed_slow_rotation_A(2).zoro
-    FILE *fptr = fopen("data/01_undisturbed_slow_rotation_A(2).zoro", "rb");
-    if(fptr == NULL){
-        printf("Could not open file\n");
-        return 1;
-    }
+    static const char *trial_paths[] = {
+        "data/01_undisturbed_slow_rotation_A(2).zoro",
+        "data/02_undisturbed_slow_rotation_B.zoro",
+        "data/03_undisturbed_slow_rotation_C.zoro",
+        "data/04_undisturbed_slow_rotation_with_breaks_A.zoro",
+        "data/05_undisturbed_slow_rotation_with_breaks_B.zoro",
+        "data/06_undisturbed_fast_rotation_A.zoro",
+        "data/07_undisturbed_fast_rotation_B.zoro",
+        "data/08_undisturbed_fast_rotation_with_breaks_A.zoro",
+        "data/09_undisturbed_fast_rotation_with_breaks_B.zoro",
+        "data/10_undisturbed_slow_translation_A.zoro",
+        "data/11_undisturbed_slow_translation_B.zoro",
+        "data/12_undisturbed_slow_translation_C.zoro",
+        "data/13_undisturbed_slow_translation_with_breaks_A(1).zoro",
+        "data/13_undisturbed_slow_translation_with_breaks_A.zoro",
+        "data/15_undisturbed_fast_translation_A.zoro",
+        "data/16_undisturbed_fast_translation_B.zoro",
+        "data/17_undisturbed_fast_translation_with_breaks_A.zoro",
+        "data/18_undisturbed_fast_translation_with_breaks_B.zoro",
+        "data/19_undisturbed_slow_combined_240s.zoro",
+        "data/20_undisturbed_slow_combined_360s.zoro",
+        "data/21_undisturbed_fast_combined.zoro",
+        "data/22_undisturbed_fast_combined_240s.zoro",
+        "data/23_undisturbed_fast_combined_360s.zoro",
+        "data/24_disturbed_tapping_A.zoro",
+        "data/25_disturbed_tapping_B.zoro",
+        "data/26_disturbed_phone_vibration_A.zoro",
+        "data/27_disturbed_phone_vibration_B.zoro",
+        "data/28_disturbed_stationary_magnet_A.zoro",
+        "data/29_disturbed_stationary_magnet_B.zoro",
+        "data/30_disturbed_stationary_magnet_C.zoro",
+        "data/31_disturbed_stationary_magnet_D.zoro",
+        "data/32_disturbed_attached_magnet_1cm.zoro",
+        "data/33_disturbed_attached_magnet_2cm.zoro",
+        "data/34_disturbed_attached_magnet_3cm.zoro",
+        "data/35_disturbed_attached_magnet_4cm.zoro",
+        "data/36_disturbed_attached_magnet_5cm.zoro",
+        "data/37_disturbed_office_A.zoro",
+        "data/38_disturbed_office_B.zoro",
+        "data/39_disturbed_mixed.zoro",
+    };
 
-    zoro_header_t header_buffer;
-
-    zoro_error_t err = zoro_pupolate_header(&header_buffer, fptr);
-    if(err != ZR_NO_ERROR){
-        zoro_print_error(err);
-        fclose(fptr);
-        return 1;
-    }
-
-    zoro_error_t zr_err = zoro_verify_header(&header_buffer);
-    if(zr_err != ZR_NO_ERROR){
-        zoro_print_error(zr_err);
-        zoro_print_header(&header_buffer);
-        fclose(fptr);
-        return 1;
-    }else{
-        zoro_print_header(&header_buffer);
-    }
-
-    zoro_record_t record_buffer;
-
-    /**
-    questions:
-    1. what are the tuning values that I wan ot test
-    2. values that I want to have per trial 
-     * 
-     */
-
-    // float mahony_kp_arr[6] = {0.05f, 0.1f, 0.5f, 1.0f, 2.0f, 5.0f, 10.0f};
-    // float mahony_ki_arr[6] = {0.0f, 0.001f, 0.005f, 0.01f, 0.1f, 0.5f, 1.0f};
-    // mahony_t mahony_arr[36];
-    mahony_t mahony;
-    quaternion_t mahony_est, truth;
-    vec3_t gyro_data, accel_data;
-    double rms_sum = 0.0;
-    float rms_val = 0.0f;
-    uint32_t valid_entries = 0;
-    mahony_init_default(&mahony, &mahony_est);
-    mahony.sample_freq = (float)header_buffer.sample_rate_hz;
-
-    for(uint32_t i=0; i<header_buffer.n_samples; i++){
-        zr_err = zoro_populate_record(&record_buffer, fptr);
-        if(zr_err == ZR_NO_ERROR){
-            // fprintf(stderr, "%d)",i);
-            quat_init(
-                &truth, 
-                (float)record_buffer.ref_quat[0], 
-                (float)record_buffer.ref_quat[1], 
-                (float)record_buffer.ref_quat[2], 
-                (float)record_buffer.ref_quat[3] 
-            );
-            vec3_init(
-                &gyro_data,
-                (float)record_buffer.gyro[0],
-                (float)record_buffer.gyro[1],
-                (float)record_buffer.gyro[2]
-            );
-            vec3_init(
-                &accel_data,
-                (float)record_buffer.accel[0],
-                (float)record_buffer.accel[1],
-                (float)record_buffer.accel[2]
-            );
-
-            my_MahonyAHRSupdateIMU(&mahony, &gyro_data, &accel_data);
-            if(quat_is_finite(&truth)){
-                bool ok = quat_calc_inclination_errro(mahony.est, &truth, &rms_val);
-                if(ok){
-                    rms_sum += (double)(rms_val*rms_val);
-                    valid_entries++;
-                }
-            }            
-            // zoro_print_record(&record_buffer);
-        }
-        else{
-            zoro_print_error(err);
-            // zoro_print_record(&record_buffer);
-            fclose(fptr);
-            return 1;
-        }
-
-    }
-
-    printf("rmse for default: %f\n", sqrt(rms_sum/(double)valid_entries));
-    printf("valid entries: %d\n", valid_entries);
-    #define RAD_TO_DEG (180.0 / 3.14159265358979323846)
-    printf("rmse: %f deg\n", sqrt(rms_sum / (double)valid_entries) * RAD_TO_DEG);
-    fclose(fptr);
+    an_run_dataset(trial_paths, 39);
     return 0;
 
 }

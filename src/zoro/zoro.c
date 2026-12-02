@@ -215,6 +215,7 @@ void zoro_init_vec3(zoro_record_t *record, vec3_t *vec, sensor_t type){
                 (float)record->gyro[1],
                 (float)record->gyro[2]
             );
+            break;
         case SENSOR_ACCEL:
             vec3_init(  
                 vec, 
@@ -222,6 +223,7 @@ void zoro_init_vec3(zoro_record_t *record, vec3_t *vec, sensor_t type){
                 (float)record->accel[1],
                 (float)record->accel[2]
             );
+            break;
         case SENSOR_MAG:
             vec3_init(  
                 vec, 
@@ -229,6 +231,7 @@ void zoro_init_vec3(zoro_record_t *record, vec3_t *vec, sensor_t type){
                 (float)record->mag[1],
                 (float)record->mag[2]
             );
+            break;
         default:
             // wrong enum type
             assert(false);
@@ -236,5 +239,12 @@ void zoro_init_vec3(zoro_record_t *record, vec3_t *vec, sensor_t type){
 }
 
 void zoro_init_truth(zoro_record_t *record, quaternion_t *quat){
-    
+    assert(record != NULL && quat != NULL);
+    quat_init(
+        quat,
+        (float)record->ref_quat[0],
+        (float)record->ref_quat[1],
+        (float)record->ref_quat[2],
+        (float)record->ref_quat[3]
+    );
 }

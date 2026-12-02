@@ -8,7 +8,8 @@ BUILD   := build
 
 # ---- application sources (linked into main AND every test) ----
 APP_SRCS := src/filters/my_mahony/MahonyAHRS.c\
-src/zoro/zoro.c
+src/zoro/zoro.c\
+src/analysis/analysis.c
 
 # ---- main executable ----
 MAIN_SRC := src/main.c

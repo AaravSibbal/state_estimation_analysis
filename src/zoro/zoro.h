@@ -46,4 +46,5 @@ void zoro_print_error(zoro_error_t err);
 void zoro_init_vec3(zoro_record_t *record, vec3_t *vec, sensor_t type);
 void zoro_init_truth(zoro_record_t *record, quaternion_t *quat);
 
+
 #endif
