@@ -125,61 +125,100 @@ void an_run_mahony_trial(FILE *fptr, mahony_trial_t *mahony_trial_arr){
 }
 
 
-static mahony_trial_t get_min_rmse(mahony_trial_t *trial_arr, int arr_size){
-    mahony_trial_t trial;
-    double min = trial_arr[0].rmse_deg;
-    for(int i=1; i<arr_size; i++){
-        if(min>trial_arr[i].rmse_deg){
-            min = trial_arr[i].rmse_deg;
-            trial = trial_arr[i];
-        }
-    }
-    return trial;
-}
-void an_run_dataset(const char * const *trial_paths, int num_files){
-    mahony_trial_t mahony_trial_arr[mahony_arr_size];
-    trial_data_t trial_data_arr[mahony_arr_size];
-    trial_data_t min_rmse_arr[num_files];
+// static mahony_trial_t get_min_rmse(mahony_trial_t *trial_arr, int arr_size){
+//     mahony_trial_t trial;
+//     double min = trial_arr[0].rmse_deg;
+//     for(int i=1; i<arr_size; i++){
+//         if(min>trial_arr[i].rmse_deg){
+//             min = trial_arr[i].rmse_deg;
+//             trial = trial_arr[i];
+//         }
+//     }
+//     return trial;
+// }
+#define MAX_FILES 64
 
-    // double min_rmse_sum = 0;
-    mahony_trial_t temp;
-    // init trial_data
-    for(int i=0; i<mahony_arr_size; i++){
-        trial_data_arr[i].num_files = num_files;
-        trial_data_arr[i].trial = &mahony_trial_arr[i];
-        trial_data_arr[i].rmse_sum = 0;
+void an_run_dataset(const char * const *trial_paths, int num_files){
+    assert(trial_paths != NULL && num_files > 0 && num_files <= MAX_FILES);
+
+    mahony_trial_t mahony_trial_arr[mahony_arr_size];
+
+    // per combination: sum and count over files that produced a valid RMSE
+    double rmse_sum[mahony_arr_size];
+    int    rmse_count[mahony_arr_size];
+    for(int j=0; j<mahony_arr_size; j++){
+        rmse_sum[j] = 0.0;
+        rmse_count[j] = 0;
     }
-    // double rmse_arr[mahony_arr_size];
+
+    // per file: best combination, stored BY VALUE (no pointers to reused memory)
+    float  best_kp[MAX_FILES];
+    float  best_ki[MAX_FILES];
+    double best_rmse[MAX_FILES];
+    bool   file_ok[MAX_FILES];
+
     for(int i=0; i<num_files; i++){
-        const char* filepath = trial_paths[i];
+        file_ok[i] = false;
+        const char *filepath = trial_paths[i];
         FILE *fptr = fopen(filepath, "rb");
         if(fptr == NULL){
-            printf("Could not open file, trial failed\n");
-            return;
+            printf("WARNING: could not open %s, skipping\n", filepath);
+            continue;   // one bad file shouldn't throw away the whole run
         }
-        an_run_mahony_trial(fptr, mahony_trial_arr);
-        // after each trial get the get the trial with minimum rmse val
-        temp = get_min_rmse(mahony_trial_arr, mahony_arr_size);
-        min_rmse_arr[i].trial = &temp;
-        min_rmse_arr[i].rmse_min_in_each_file = min_rmse_arr[i].trial->rmse_deg;
 
+        // mark every result invalid before the run: a combination that fails
+        // to produce an RMSE stays NaN instead of keeping last file's value
         for(int j=0; j<mahony_arr_size; j++){
-            trial_data_arr[j].rmse_sum += trial_data_arr[j].trial->rmse_deg;
+            mahony_trial_arr[j].rmse_deg = (double)NAN;
         }
+
+        an_run_mahony_trial(fptr, mahony_trial_arr);
         fclose(fptr);
+
+        // accumulate valid results, and find this file's best combination
+        int best_j = -1;
+        for(int j=0; j<mahony_arr_size; j++){
+            double r = mahony_trial_arr[j].rmse_deg;
+            if(!isfinite(r) || r <= 0.0){ continue; }   // no valid entries / failed run
+
+            rmse_sum[j] += r;
+            rmse_count[j]++;
+
+            if(best_j < 0 || r < mahony_trial_arr[best_j].rmse_deg){
+                best_j = j;
+            }
+        }
+
+        if(best_j < 0){
+            printf("WARNING: %s produced no valid RMSE for any combination, excluded\n", filepath);
+            continue;
+        }
+
+        file_ok[i]   = true;
+        best_kp[i]   = mahony_trial_arr[best_j].Kp;
+        best_ki[i]   = mahony_trial_arr[best_j].Ki;
+        best_rmse[i] = mahony_trial_arr[best_j].rmse_deg;
     }
 
-    double average;
-    for(int i=0; i<mahony_arr_size; i++){
-        average = trial_data_arr[i].rmse_sum/num_files;
-        printf("%d)average rmse for each value:\n", (i+1));
-        printf("Kp: %f, Ki: %f, average rmse: %f\n", 
-        (double)trial_data_arr[i].trial->Kp, (double)trial_data_arr[i].trial->Ki, average);
+    // averages: Kp/Ki labels read from the CURRENT combination
+    for(int j=0; j<mahony_arr_size; j++){
+        printf("%d) Kp: %f, Ki: %f, ", (j+1),
+               (double)mahony_trial_arr[j].Kp, (double)mahony_trial_arr[j].Ki);
+        if(rmse_count[j] == 0){
+            printf("average rmse: n/a (no valid trials)\n");
+        } else {
+            printf("average rmse: %f deg over %d trials\n",
+                   rmse_sum[j] / (double)rmse_count[j], rmse_count[j]);
+        }
     }
 
+    // per-file best
     for(int i=0; i<num_files; i++){
-        printf("%d)tuning values for each trial minimum\n", (i+1));
-        printf("Kp: %f, Ki: %f, rmse: %f\n", 
-        (double)min_rmse_arr[i].trial->Kp, (double)min_rmse_arr[i].trial->Ki, min_rmse_arr[i].rmse_min_in_each_file);
+        if(!file_ok[i]){
+            printf("%d) %s: excluded\n", (i+1), trial_paths[i]);
+            continue;
+        }
+        printf("%d) %s: best Kp: %f, Ki: %f, rmse: %f deg\n", (i+1), trial_paths[i],
+               (double)best_kp[i], (double)best_ki[i], best_rmse[i]);
     }
 }
